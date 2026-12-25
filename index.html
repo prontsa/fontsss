@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Mix converter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+/* layout: one small old-computer window */
+:root{--bg:#b9c9e8;--win:#fffdf8;--bar:#f4b8c8;--fg:#2b2633;--field:#fff;--shade:#2b263340}
+:root{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px 'DotGothic16',ui-monospace,monospace}
+.wrap{padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:430px;margin:auto;background:var(--win);border:2px solid var(--fg);box-shadow:6px 6px 0 var(--shade)}
+h1{font:inherit;margin:0;padding:8px 12px;background:var(--bar);border-bottom:2px solid var(--fg)}
+.in{padding:16px;display:grid;gap:8px}
+textarea,#out,button{box-sizing:border-box;width:100%;border:2px solid var(--fg);border-radius:0;font:19px 'DotGothic16',system-ui,sans-serif;color:var(--fg);background:var(--field)}
+textarea,#out{padding:10px;min-height:120px;margin-bottom:8px;resize:vertical}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+button{padding:12px;background:var(--bar);box-shadow:3px 3px 0 var(--fg)}
+button:active{transform:translate(3px,3px);box-shadow:none}
+:focus-visible{outline:2px dotted var(--fg);outline-offset:3px}
+/* cutecore: gingham, pixel stickers */
+body{min-height:100vh;background:#fff0f5 repeating-linear-gradient(0deg,#f48fb138 0 16px,transparent 16px 32px);background-image:repeating-linear-gradient(0deg,#f48fb138 0 16px,transparent 16px 32px),repeating-linear-gradient(90deg,#f48fb138 0 16px,transparent 16px 32px)}
+.wrap{padding-block:64px 40px}
+main{position:relative;border-radius:10px;box-shadow:6px 6px 0 #d9638a66}
+h1{border-radius:8px 8px 0 0;display:flex;justify-content:space-between}
+textarea,#out,button{border-radius:8px}
+#out{background:#fff6f9}
+.s{position:absolute;image-rendering:pixelated;pointer-events:none;animation:bob 1.6s steps(2) infinite}
+.bow{width:96px;left:calc(50% - 48px);top:-48px}
+.berry{width:44px;left:-10px;bottom:-24px;rotate:-12deg}
+.heart{width:40px;right:-8px;bottom:-18px;rotate:12deg;animation-delay:.4s}
+.star{width:34px;right:-6px;top:-30px;animation-delay:.8s}
+@keyframes bob{50%{translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.s{animation:none}}
+/* animated background: drifting gingham and falling stickers */
+body{animation:drift 4s linear infinite}
+@keyframes drift{to{background-position:32px 32px}}
+.wrap{position:relative;z-index:1}
+.fall{position:fixed;top:-40px;pointer-events:none;opacity:.8;image-rendering:pixelated;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(calc(100vh + 80px)) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){body{animation:none}.fall{display:none}}
+/* three backgrounds that cross-fade every 15 seconds */
+.scene{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.stripes{background:repeating-linear-gradient(90deg,#fff5f9 0 18px,#ffd9e8 18px 36px)}
+.kao{text-align:center;font-size:18px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.scene{transition:none}}
+textarea,#out{min-height:78px;height:78px}
+/* pictures: blurred copy fills the screen, whole picture on top, uncropped */
+.pic{overflow:hidden}
+.pic img{position:absolute;display:block;max-width:none}
+.pic .blur{left:-30px;top:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(18px)}
+.pic .full{left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+@media (orientation:landscape){.pic .full{object-position:center}}
+.bow{width:120px;left:calc(50% - 60px);top:-58px}
+body{animation:none;background:#fbe4ec}
+/* bunny sticker sitting on the bottom corner of the window */
+.bunny{position:absolute;right:-8px;bottom:-84px;width:104px;background:#fff;border:2px solid var(--fg);border-radius:12px;box-shadow:3px 3px 0 var(--shade);rotate:5deg;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+<img class="s bow" alt="" src="images/bow.webp">
+<img class="bunny" alt="" src="images/bunny.webp">
+<h1><span>mymix.txt</span><span aria-hidden="true">_ □ ×</span></h1>
+<div class="in">
+<div style="text-align:center">for my bunny ♡</div>
+<div class="kao" aria-hidden="true">(˶ᵔ ᵕ ᵔ˶)</div>
+<label for="in">type here (｡•ᴗ•｡)</label>
+<textarea id="in" placeholder="hello" autocapitalize="sentences"></textarea>
+<label>copy this ♡(ᵔᵕᵔ)</label>
+<div id="out" aria-live="polite"></div>
+<button id="copy">copy</button>
+</div>
+</main>
+</div>
+<script>
+const low=['ᥲ','ɓ','ᥴ','ɗ','ᥱ','ʄ','ᧁ','ɦ','ꪱᜒ','ʝ','ƙ','ᥣ','ო','ᥒ','𑄜','թ','𝗊','ɾ','꯱','ƚ','ᥙ','ⱴ','ω','᥊ׁׅ','ყ','ʑ'];
+const caps={B:'Ᏸ',E:'Ꮛ',O:'♡',P:'Ꭾ'};
+const conv=t=>Array.from(t,c=>caps[c]||(/[a-z]/i.test(c)?low[c.toLowerCase().charCodeAt(0)-97]:c)).join('');
+const i=document.getElementById('in'),o=document.getElementById('out'),b=document.getElementById('copy');
+i.addEventListener('input',()=>{o.textContent=conv(i.value);b.textContent='copy'});
+b.addEventListener('click',()=>{
+  const fail=()=>{const r=document.createRange();r.selectNodeContents(o);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected. Tap Copy in the menu'};
+  if(!o.textContent)return;
+  navigator.clipboard?navigator.clipboard.writeText(o.textContent).then(()=>b.textContent='copied! (ﾉ◕ヮ◕)ﾉ',fail):fail();
+});
+</script>
+<script>
+/* Backgrounds live in the images folder: bg1, bg2, bg3 ... To add one, upload bg4.jpg there. Don't skip a number. */
+(()=>{
+  const wrap=document.querySelector('.wrap'),scenes=[];
+  const add=src=>{
+    const d=document.createElement('div');d.className='scene';d.classList.add('pic');
+    for(const c of ['blur','full']){const i=new Image();i.className=c;i.alt='';i.src=src;d.appendChild(i)}
+    document.body.insertBefore(d,wrap);scenes.push(d);
+  };
+  const faces=['(˶ᵔ ᵕ ᵔ˶)','(｡•ᴗ•｡)♡','ദ്ദി(˵ •̀ ᴗ - ˵ )','(づ ᵕ _ ᵕ)づ'];
+  let k=0;
+  setInterval(()=>{
+    if(!scenes.length)return;
+    scenes[k%scenes.length].style.opacity=0;k++;
+    scenes[k%scenes.length].style.opacity=1;
+    document.querySelector('.kao').textContent=faces[k%faces.length];
+  },15000);
+  const has=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(src);i.onerror=()=>ok(null);i.src=src});
+  (async()=>{
+    for(let n=1;n<=100;n++){
+      const found=(await Promise.all(['jpg','jpeg','png','gif','webp','JPG','JPEG','PNG'].map(t=>has(`images/bg${n}.${t}`)))).find(Boolean);
+      if(!found)break;
+      add(found);
+      if(n===1)scenes[0].style.opacity=1;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
