@@ -16,9 +16,11 @@ h1{font:inherit;margin:0;padding:8px 12px;background:var(--bar);border-bottom:2p
 textarea,#out,button{box-sizing:border-box;width:100%;border:2px solid var(--fg);border-radius:0;font:19px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--field)}
 textarea,#out{padding:10px;min-height:120px;max-height:240px;overflow-y:auto;margin-bottom:8px;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--bar) transparent}
 #out{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;resize:none}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#copy{grid-column:1/-1}
+.row,.copy-row{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+.row label,.copy-row label{cursor:pointer}
+.copy-side{display:flex;align-items:center;gap:8px;margin-left:auto}
 button{padding:12px;background:var(--bar);box-shadow:3px 3px 0 var(--fg);cursor:pointer;font-weight:600}
+button.mini{width:auto;padding:7px 14px;font-size:15px;line-height:1.25}
 button:active{transform:translate(3px,3px);box-shadow:none}
 button.danger,button.soft{background:#fff}
 button.danger:active,button.soft:active{background:#ffe1ea}
@@ -47,7 +49,7 @@ body{animation:drift 4s linear infinite}
 /* three backgrounds that cross-fade every 15 seconds */
 .scene{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
 .stripes{background:repeating-linear-gradient(90deg,#fff5f9 0 18px,#ffd9e8 18px 36px)}
-.kao{text-align:center;font-size:18px;white-space:nowrap}
+.kao{font-size:18px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.scene{transition:none}}
 /* pictures: blurred copy fills the screen, whole picture on top, uncropped */
 .pic{overflow:hidden}
@@ -69,16 +71,17 @@ body{animation:none;background:#fbe4ec}
 <h1><span>mymix.txt</span><span aria-hidden="true">_ □ ×</span></h1>
 <div class="in">
 <div style="text-align:center">for my bunny ♡</div>
-<div class="kao" aria-hidden="true">(˶ᵔ ᵕ ᵔ˶)</div>
+<div class="row">
 <label for="in">type here (｡•ᴗ•｡)</label>
-<textarea id="in" placeholder="hello" autocapitalize="sentences"></textarea>
-<label>copy this ♡(ᵔᵕᵔ)</label>
-<div id="out" aria-live="polite"></div>
-<div class="btns">
-<button id="copy" type="button">copy</button>
-<button id="paste" class="soft" type="button">paste</button>
-<button id="clear" class="danger" type="button">clear all</button>
+<button id="clear" class="mini danger" type="button">clear all</button>
 </div>
+<textarea id="in" placeholder="hello" autocapitalize="sentences"></textarea>
+<div class="copy-row">
+<label id="outlabel">copy this ♡(ᵔᵕᵔ)</label>
+<span class="copy-side"><span class="kao" aria-hidden="true">(˶ᵔ ᵕ ᵔ˶)</span><button id="copy" class="mini" type="button">copy</button></span>
+</div>
+<div id="out" aria-labelledby="outlabel" aria-live="polite"></div>
+<button id="paste" class="soft" type="button">paste</button>
 </div>
 </main>
 </div>
@@ -114,7 +117,7 @@ p.addEventListener('click',async()=>{
   render();save();
 });
 b.addEventListener('click',()=>{
-  const fail=()=>{const r=document.createRange();r.selectNodeContents(o);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected. Tap Copy in the menu'};
+  const fail=()=>{const r=document.createRange();r.selectNodeContents(o);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='selected — tap Copy'};
   if(!o.textContent)return;
   navigator.clipboard?navigator.clipboard.writeText(o.textContent).then(()=>b.textContent='copied! (ﾉ◕ヮ◕)ﾉ',fail):fail();
 });
